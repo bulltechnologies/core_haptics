@@ -310,18 +310,25 @@ public func chffi_player_set_loop(
     return notSupportedCode
 }
 
-private func toParameterId(_ parameterId: Int32) -> CHHapticDynamicParameter.ID? {
+/// Maps the Dart `HapticParameterId` to Core Haptics' dynamic parameter.
+///
+/// A player only accepts the dynamic ("…Control") identifiers. The event
+/// parameter names ("HapticIntensity", "AttackTime", …) are not dynamic
+/// parameters, so sending them changed nothing on a playing pattern. Each
+/// control modulates the matching event parameter: intensity control scales
+/// event intensity by 0.0–1.0, the others shift it by -1.0–1.0. `sustained`
+/// has no dynamic counterpart and is rejected.
+func toParameterId(_ parameterId: Int32) -> CHHapticDynamicParameter.ID? {
     switch parameterId {
-    case 1: return CHHapticDynamicParameter.ID(rawValue: "HapticIntensity")
-    case 2: return CHHapticDynamicParameter.ID(rawValue: "HapticSharpness")
-    case 3: return CHHapticDynamicParameter.ID(rawValue: "AttackTime")
-    case 4: return CHHapticDynamicParameter.ID(rawValue: "DecayTime")
-    case 5: return CHHapticDynamicParameter.ID(rawValue: "ReleaseTime")
-    case 6: return CHHapticDynamicParameter.ID(rawValue: "Sustained")
-    case 7: return CHHapticDynamicParameter.ID(rawValue: "AudioVolume")
-    case 8: return CHHapticDynamicParameter.ID(rawValue: "AudioPan")
-    case 9: return CHHapticDynamicParameter.ID(rawValue: "AudioPitch")
-    case 10: return CHHapticDynamicParameter.ID(rawValue: "AudioBrightness")
+    case 1: return .hapticIntensityControl
+    case 2: return .hapticSharpnessControl
+    case 3: return .hapticAttackTimeControl
+    case 4: return .hapticDecayTimeControl
+    case 5: return .hapticReleaseTimeControl
+    case 7: return .audioVolumeControl
+    case 8: return .audioPanControl
+    case 9: return .audioPitchControl
+    case 10: return .audioBrightnessControl
     default: return nil
     }
 }

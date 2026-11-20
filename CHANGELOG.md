@@ -1,3 +1,13 @@
+## 0.0.9
+
+* `HapticPlayer.setParameter` now sends Core Haptics' dynamic parameter
+  identifiers (`HapticIntensityControl`, `HapticSharpnessControl`, …). It sent
+  the event parameter names (`HapticIntensity`, …), which a playing pattern
+  does not accept, so live changes such as an intensity ramp had no effect.
+  Intensity control scales each event's intensity (0.0–1.0); author the event
+  at its loudest and raise the control to ramp up. `sustained` has no dynamic
+  counterpart and is now rejected.
+
 ## 0.0.8
 
 * Remove unused `dart:typed_data` import.

@@ -25,35 +25,41 @@ enum HapticEventType {
 }
 
 /// Supported dynamic parameter identifiers.
+///
+/// These are Core Haptics' dynamic ("…Control") parameters: each one modulates
+/// the matching parameter of every active and future event in the playing
+/// pattern, rather than setting it.
 enum HapticParameterId {
-  /// Haptic intensity (0.0-1.0).
+  /// Haptic intensity control (0.0-1.0): scales each event's intensity, so
+  /// 1.0 plays events as authored and 0.0 silences them. To ramp up, author
+  /// the event at its loudest and raise this from a low value.
   hapticIntensity(1),
 
-  /// Haptic sharpness (0.0-1.0).
+  /// Haptic sharpness control (-1.0-1.0): shifts each event's sharpness.
   hapticSharpness(2),
 
-  /// Attack time (seconds).
+  /// Attack time control (-1.0-1.0): shortens or lengthens event attacks.
   attackTime(3),
 
-  /// Decay time (seconds).
+  /// Decay time control (-1.0-1.0): shortens or lengthens event decays.
   decayTime(4),
 
-  /// Release time (seconds).
+  /// Release time control (-1.0-1.0): shortens or lengthens event releases.
   releaseTime(5),
 
-  /// Sustained haptic (sustained vibration).
+  /// Has no dynamic counterpart in Core Haptics; a player rejects it.
   sustained(6),
 
-  /// Audio volume (0.0-1.0).
+  /// Audio volume control (0.0-1.0).
   audioVolume(7),
 
-  /// Audio pan (0.0-1.0).
+  /// Audio pan control (-1.0-1.0).
   audioPan(8),
 
-  /// Audio pitch (0.0-1.0).
+  /// Audio pitch control (-1.0-1.0).
   audioPitch(9),
 
-  /// Audio brightness (0.0-1.0).
+  /// Audio brightness control (-1.0-1.0).
   audioBrightness(10);
 
   const HapticParameterId(this.id);

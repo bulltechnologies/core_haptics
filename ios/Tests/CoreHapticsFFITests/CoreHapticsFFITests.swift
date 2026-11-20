@@ -106,5 +106,20 @@ final class CoreHapticsFFITests: XCTestCase {
         chffi_pattern_release(pattern)
         chffi_engine_release(engine)
     }
+
+    func testParameterIdsMapToDynamicControls() {
+        XCTAssertEqual(toParameterId(1), .hapticIntensityControl)
+        XCTAssertEqual(toParameterId(1)?.rawValue, "HapticIntensityControl")
+        XCTAssertEqual(toParameterId(2), .hapticSharpnessControl)
+        XCTAssertEqual(toParameterId(3), .hapticAttackTimeControl)
+        XCTAssertEqual(toParameterId(4), .hapticDecayTimeControl)
+        XCTAssertEqual(toParameterId(5), .hapticReleaseTimeControl)
+        XCTAssertNil(toParameterId(6))
+        XCTAssertEqual(toParameterId(7), .audioVolumeControl)
+        XCTAssertEqual(toParameterId(8), .audioPanControl)
+        XCTAssertEqual(toParameterId(9), .audioPitchControl)
+        XCTAssertEqual(toParameterId(10), .audioBrightnessControl)
+        XCTAssertNil(toParameterId(999))
+    }
 }
 
