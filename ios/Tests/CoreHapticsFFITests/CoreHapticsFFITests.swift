@@ -121,5 +121,25 @@ final class CoreHapticsFFITests: XCTestCase {
         XCTAssertEqual(toParameterId(10), .audioBrightnessControl)
         XCTAssertNil(toParameterId(999))
     }
+
+    /// A continuous event authored at its peak with the intensity control set
+    /// from the first instant: how a ramp opens quietly and rises. Parsing
+    /// needs no haptic hardware, so this runs on any host.
+    func testAhapWithIntensityControlLoads() throws {
+        let ahap = """
+        {"Version":1.0,"Pattern":[{"Event":{"Time":0.0,"EventType":"HapticContinuous","EventDuration":30.0,"EventParameters":[{"ParameterID":"HapticIntensity","ParameterValue":0.5},{"ParameterID":"HapticSharpness","ParameterValue":0.3}]}},{"Parameter":{"ParameterID":"HapticIntensityControl","Time":0.0,"ParameterValue":0.0}}]}
+        """
+        let data = try XCTUnwrap(ahap.data(using: .utf8))
+        var pattern: UnsafeMutableRawPointer?
+        var message: UnsafeMutablePointer<CChar>?
+        let code = data.withUnsafeBytes { buffer -> Int32 in
+            let ptr = buffer.baseAddress?.assumingMemoryBound(to: UInt8.self)
+            return chffi_pattern_from_ahap_data(ptr, Int32(buffer.count), &pattern, &message)
+        }
+        if let message { XCTFail(String(cString: message)); chffi_string_free(message) }
+        XCTAssertEqual(code, 0)
+        XCTAssertNotNil(pattern)
+        chffi_pattern_release(pattern)
+    }
 }
 
