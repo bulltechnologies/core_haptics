@@ -167,9 +167,17 @@ class HapticEngine implements ffi.Finalizable {
   HapticEngineEventHandler? _onEvent;
   bool _disposed = false;
 
+  // Core Haptics runs the engine's reset and stopped handlers on its own
+  // dispatch queue, never on this isolate's thread. An isolate-local callable
+  // aborts the process when called from another thread ("Cannot invoke native
+  // callback outside an isolate"), so the trampoline is a listener: a call
+  // from any thread is queued and handled on this isolate later. Delivery is
+  // asynchronous, so a non-null `message` must stay valid until then; the
+  // native side currently always passes null. Engine events alone must not
+  // keep the isolate alive.
   static final ffi.NativeCallable<EngineCallbackNative> _callbackTrampoline =
-      ffi.NativeCallable<EngineCallbackNative>.isolateLocal(
-          _nativeEventCallback);
+      ffi.NativeCallable<EngineCallbackNative>.listener(_nativeEventCallback)
+        ..keepIsolateAlive = false;
 
   static void _nativeEventCallback(
     int eventCode,

@@ -1,4 +1,5 @@
 import 'dart:ffi' as ffi;
+import 'dart:isolate';
 
 import 'package:core_haptics/core_haptics.dart';
 import 'package:core_haptics/src/ffi/bindings.dart';
@@ -137,6 +138,9 @@ class FakeBridge implements NativeBridgeBase {
   int parameterCode;
   int supportsHapticsResult;
 
+  ffi.Pointer<ffi.NativeFunction<EngineCallbackNative>>? lastCallback;
+  ffi.Pointer<ffi.Void>? lastContext;
+
   int _nextHandle = 1;
   final List<String> calls = [];
   final List<int> releasedHandles = [];
@@ -149,6 +153,8 @@ class FakeBridge implements NativeBridgeBase {
     ffi.Pointer<ffi.Void>? context,
   }) {
     calls.add('engineCreate');
+    lastCallback = callback;
+    lastContext = context;
     if (engineCreateCode != 0) {
       return NativeCallResult(
         code: engineCreateCode,
@@ -287,6 +293,39 @@ void main() {
       ]),
     );
     expect(bridge.releasedHandles, isNotEmpty);
+  });
+
+  test('engine events from another thread reach the engine', () async {
+    // Core Haptics calls the engine callback on its own dispatch queue. An
+    // isolate-local callback called from anywhere but this isolate aborts the
+    // process, so the call comes from a helper isolate, as it does from
+    // Core Haptics' queue.
+    final bridge = FakeBridge();
+    final received = <(HapticEngineEvent, String?)>[];
+    final engine = await HapticEngine.create(
+      bridge: bridge,
+      onEvent: (event, message) => received.add((event, message)),
+    );
+    final firstEvent = engine.events.first;
+    final callbackAddress = bridge.lastCallback!.address;
+    final contextAddress = bridge.lastContext!.address;
+
+    await Isolate.run(() {
+      final callback =
+          ffi.Pointer<ffi.NativeFunction<EngineCallbackNative>>.fromAddress(
+                  callbackAddress)
+              .asFunction<
+                  void Function(
+                      int, ffi.Pointer<pkgffi.Utf8>, ffi.Pointer<ffi.Void>)>();
+      callback(3, ffi.nullptr, ffi.Pointer.fromAddress(contextAddress));
+    });
+
+    expect(
+      await firstEvent.timeout(const Duration(seconds: 5)),
+      HapticEngineEvent.interrupted,
+    );
+    expect(received, [(HapticEngineEvent.interrupted, null)]);
+    await engine.dispose();
   });
 
   test('player lifecycle, parameter, and loop', () async {

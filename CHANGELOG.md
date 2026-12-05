@@ -1,3 +1,12 @@
+## 0.0.10
+
+* Engine events no longer crash the app. Core Haptics runs the engine's
+  stopped and reset handlers on its own dispatch queue; the Dart callback was
+  isolate-local, and the VM aborts the process when such a callback is called
+  from another thread ("Cannot invoke native callback outside an isolate").
+  The callback is now a `NativeCallable.listener`, so events from any thread
+  are queued and delivered on the isolate. It does not keep the isolate alive.
+
 ## 0.0.9
 
 * `HapticPlayer.setParameter` now sends Core Haptics' dynamic parameter
